@@ -1,0 +1,15 @@
+{
+  "name": "demosynth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MP3 → процедурная демосценная демка (Web Audio + WebGL2)",
+  "scripts": {
+    "test": "node --test tests/",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:file": "node scripts/e2e-file.mjs",
+    "shots": "node scripts/shots.mjs",
+    "start": "go run . -open",
+    "verify": "go test ./... && node --test tests/ && node scripts/e2e.mjs"
+  }
+}

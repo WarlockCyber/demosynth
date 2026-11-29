@@ -1,0 +1,7 @@
+/demosynth
+/out/
+*.webm
+*.png
+node_modules/
+testdata/*.wav
+testdata/*.mp3

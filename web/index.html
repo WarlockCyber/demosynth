@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEMOSYNTH — mp3 → demo</title>
+<meta name="description" content="Загрузите мелодию — получите процедурную демосценную демку, синхронизированную с музыкой.">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="pulse"></span>DEMOSYNTH<em>v0.1</em></div>
+  <div class="tagline">mp3 → demo · анализ звука → процедурная сцена</div>
+  <div class="health" id="health" title="локальный сервер">сервер: …</div>
+</header>
+
+<main class="layout">
+  <section class="stage-wrap" id="stageWrap">
+    <canvas id="stage" width="1280" height="720"></canvas>
+    <div class="stage-hint" id="stageHint">перетащи mp3 сюда · или нажми «демо-трек»</div>
+    <div class="stage-bar">
+      <button id="play" class="btn primary" disabled>▶ играть</button>
+      <span class="time"><span id="timeNow">00:00</span> / <span id="timeTotal">00:00</span></span>
+      <input type="range" id="seek" class="seek" min="0" max="1000" value="0" step="1" disabled aria-label="позиция">
+      <button id="fs" class="btn ghost" title="Полный экран (F)" aria-label="Полный экран">⛶</button>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="block">
+      <h2>источник</h2>
+      <label class="drop" id="drop" for="file">
+        <input type="file" id="file" class="visually-hidden" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac">
+        <strong>выбрать файл</strong>
+        <span>mp3 · wav · ogg · m4a · flac · или перетащи в окно</span>
+      </label>
+      <button id="demoTrack" class="btn wide">демо-трек · синтез 124 BPM</button>
+      <div class="track" id="trackName">трек не загружен</div>
+    </div>
+
+    <div class="block" id="analysisBlock" hidden>
+      <h2>анализ</h2>
+      <div class="grid2">
+        <div><span class="k">темп</span><span class="v" id="bpm">—</span></div>
+        <div><span class="k">тональность</span><span class="v" id="key">—</span></div>
+        <div><span class="k">секций</span><span class="v" id="sections">—</span></div>
+        <div><span class="k">битов</span><span class="v" id="beats">—</span></div>
+      </div>
+      <div class="timeline" id="timeline" title="клик — перемотка" role="group" aria-label="структура трека"></div>
+      <div class="legend" id="legend" aria-hidden="true"></div>
+    </div>
+
+    <div class="block">
+      <h2>режиссура</h2>
+      <label class="row"><span>сид</span>
+        <input id="seed" type="number" min="0" max="4294967295" step="1" placeholder="авто" disabled>
+        <button id="dice" class="btn mini" title="Случайный сид (S)" aria-label="Случайный сид">⟳</button>
+      </label>
+      <label class="row"><span>сцена</span>
+        <select id="sceneLock" disabled>
+          <option value="">авто</option>
+        </select>
+      </label>
+      <label class="row"><span>палитра</span>
+        <select id="paletteLock" disabled>
+          <option value="">авто</option>
+        </select>
+      </label>
+      <div class="row row-fx"><span>эффекты</span>
+        <div class="fxchips" id="fxToggles" role="group" aria-label="эффекты эффектора"></div>
+      </div>
+      <label class="row"><span>эквалайзер</span>
+        <select id="eqStyle" disabled>
+          <option value="off">выкл</option>
+        </select>
+      </label>
+      <label class="row"><span>скорость</span>
+        <input id="flightSpeed" type="range" class="seek" min="0.25" max="3" step="0.05" value="1" disabled
+               aria-label="скорость полёта над ландшафтом">
+        <output id="flightValue" class="val" for="flightSpeed">1.00×</output>
+      </label>
+      <label class="row"><span>ось</span>
+        <select id="eqOrient" disabled>
+          <option value="horizontal">горизонтально</option>
+        </select>
+      </label>
+      <div class="shots" id="sceneList" role="group" aria-label="сцены демки"></div>
+    </div>
+
+    <div class="block">
+      <h2>экспорт</h2>
+      <button id="record" class="btn wide" disabled>● записать видео</button>
+      <div class="row2">
+        <button id="png" class="btn ghost" disabled>кадр png</button>
+        <button id="json" class="btn ghost" disabled>партитура</button>
+      </div>
+      <p class="hint">запись идёт в реальном времени с начала трека и включает звук</p>
+    </div>
+
+    <div class="block status">
+      <span id="status" role="status" aria-live="polite">готов</span>
+      <div class="progress"><div id="progress"></div></div>
+    </div>
+
+    <div class="block keys">
+      <span><kbd>space</kbd> играть</span>
+      <span><kbd>F</kbd> полный экран</span>
+      <span><kbd>H</kbd> hud</span>
+      <span><kbd>R</kbd> запись</span>
+    </div>
+  </aside>
+</main>
+
+<div class="fatal" id="fatal" hidden></div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
