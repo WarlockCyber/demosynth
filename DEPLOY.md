@@ -329,7 +329,7 @@ GitHub Actions на каждый PR:
 - run: test -z "$(gofmt -l .)"   # форматирование
 - run: go vet ./...
 - run: go test ./...
-- run: node --test tests/        # 64 теста
+- run: node --test tests/        # 65 тестов
 - run: node scripts/e2e.mjs      # headless Chromium, --no-sandbox и swiftshader уже в скрипте
 ```
 

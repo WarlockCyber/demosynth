@@ -1016,11 +1016,16 @@ async function main() {
         const halfReadout = readout.textContent;
         const setDouble = setSpeed(2);
         const doubleReadout = readout.textContent;
+        // Верхний край шкалы: ползунок обязан доставать до FLIGHT_SPEED.max,
+        // а шейдер — принимать это число, а не срезать до прежних 3.0.
+        const setMax = setSpeed(9);
+        const maxReadout = readout.textContent;
 
         // Один шот на весь таймлайн, без фида и без затухания на краю трека:
         // иначе сравнение кадров меряет смену гор и фид, а не скорость.
-        // Крен НЕ обнуляем: он часть движения камеры, и инвариант «одна
-        // шкала времени на всё движение» должен проверяться вместе с ним.
+        // Крен у land нулевой по построению (director.js: rot = 0), так что
+        // «одна шкала времени» здесь проверяется на чистом полёте — тем
+        // строже: любая утечка темпа или скорости в другое движение всплывёт.
         const one = (demo, speed, t) => {
           const pose = buildDemo(app.analysis, { seed: demo.seed, scene: 'land' });
           const flat = {
@@ -1036,6 +1041,9 @@ async function main() {
         const fast = one(app.demo, 2, T);
         // 2× в момент T и 0.5× в момент 4T дают одно tt — одна точка полёта.
         const samePoint = one(app.demo, 0.5, T * 4);
+        // Тот же инвариант на самом краю шкалы: 9× в момент 1 и 1× в момент 9.
+        const edgeFast = one(app.demo, 9, 1);
+        const edgeSlow = one(app.demo, 1, 9);
 
         return {
           disabledInAuto,
@@ -1045,10 +1053,13 @@ async function main() {
           defaultReadout,
           setHalf,
           setDouble,
+          setMax,
           halfReadout,
           doubleReadout,
+          maxReadout,
           diffSameTime: +pixelDiff(slow, fast).toFixed(2),
           diffSamePoint: +pixelDiff(fast, samePoint).toFixed(2),
+          diffEdge: +pixelDiff(edgeFast, edgeSlow).toFixed(2),
         };
       } finally {
         // Панель и рендерер возвращаются в исходное состояние даже при
@@ -1083,6 +1094,15 @@ async function main() {
     check('множитель — чистое масштабирование времени полёта',
       flightProbe.diffSamePoint < 4,
       `2× в T против 0.5× в 4T: ${flightProbe.diffSamePoint} (шум зерна)`);
+    // Верхний край шкалы: раньше максимум был 3, и 9 молча срезалось бы —
+    // и ползунком, и шейдером. Теперь 9 — рабочее значение, и кадр на нём
+    // тот же, что на 1× в девять раз позже.
+    check('ползунок достаёт до максимальной скорости 9×',
+      flightProbe.setMax === 9 && flightProbe.maxReadout === '9.00×',
+      `${flightProbe.setMax}, подпись «${flightProbe.maxReadout}»`);
+    check('на краю шкалы полёт не срезается: 9× в T = 1× в 9T',
+      flightProbe.diffEdge < 4,
+      `9× в 1 против 1× в 9: ${flightProbe.diffEdge} (шум зерна)`);
 
     // --- эффекты можно отключать из панели «режиссура» ---
     // Проверяем именно механизм: галочка снимается через настоящий change,

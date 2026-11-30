@@ -235,11 +235,12 @@ export class DemoRenderer {
     gl.uniform1f(su.uFlight, flightSpeed);
     gl.uniform1f(su.uSecT, Math.max(0, t - scene.start));
     gl.uniform1f(su.uZoom, scene.zoom * (1 + 0.05 * bass));
-    // Крен тоже в музыкальном времени у сцен без привязки к музыке: иначе
-    // при разном темпе один и тот же такт отличался бы наклоном кадра.
-    // Множитель скорости входит сюда же: ползунок обещает одну шкалу
-    // времени на всё движение камеры, и крен не должен жить в своей.
-    gl.uniform1f(su.uRot, scene.rot * t * (musicless ? (bpm / 120) * flightSpeed : 1));
+    // Крен кадра — медленный поворот абстрактных сцен: это приём, а не
+    // имитация камеры, поэтому он вправе накапливаться с временем.
+    // Сцены с настоящей камерой (land) крена не получают вовсе — их
+    // поведение задано в SCENE_BASE нулём, потому что камера там не
+    // поворачивает; см. комментарий к land в director.js.
+    gl.uniform1f(su.uRot, scene.rot * t);
     gl.uniform1f(su.uWarp, scene.warp * (0.75 + 0.6 * energy));
     gl.uniform1f(su.uFeed, Math.min(0.965, scene.feed + 0.03 * bass));
     gl.uniform1f(su.uFlash, flash);
